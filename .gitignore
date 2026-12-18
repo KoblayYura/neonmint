@@ -1,0 +1,39 @@
+# ------------------------------------------------------------------
+# NEONMINT — у репозиторії лише НАШ код. Підхід «білого списку»:
+# ігноруємо все, а потім явно дозволяємо потрібні файли й теки.
+# Не потрапляють: ядро WordPress, WooCommerce та інші сторонні плагіни,
+# база MySQL, uploads, wp-config.php, паролі (CREDENTIALS.txt),
+# портативні Apache/PHP/MySQL і бінарник Tailwind (106 МБ).
+# ------------------------------------------------------------------
+
+/*
+!/.gitignore
+!/README.md
+!/start.bat
+!/stop.bat
+!/console.bat
+!/tailwind-build.bat
+!/tailwind-watch.bat
+
+# www/ → лише wp-content з нашими темою та плагінами
+!/www/
+/www/*
+!/www/wp-content/
+/www/wp-content/*
+
+!/www/wp-content/themes/
+/www/wp-content/themes/*
+!/www/wp-content/themes/crm/
+
+!/www/wp-content/plugins/
+/www/wp-content/plugins/*
+!/www/wp-content/plugins/crm-core/
+
+!/www/wp-content/mu-plugins/
+/www/wp-content/mu-plugins/*
+!/www/wp-content/mu-plugins/local-mail-catcher.php
+
+# службове сміття
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,307 @@
+/*
+ * Вхідний файл Tailwind CSS v4.
+ * Збірка: D:\PROJECTS\CRM\tailwind-build.bat  (або tailwind-watch.bat під час розробки)
+ * Результат: assets/css/tailwind.css — його і підключає тема.
+ */
+@import "tailwindcss";
+
+/* Де Tailwind шукає класи (шаблони теми і JS). */
+@source "../../**/*.php";
+@source "../js/*.js";
+/* Класи, які PHP складає динамічно (text-<?php echo $accent ?>), Tailwind не побачить у коді — вмикаємо їх явно. */
+@source inline("text-{ion,acid,plasma} bg-{ion,acid,plasma}/15");
+
+/* ---------------------------------------------------------------------
+ * Дизайн-токени: кольори, шрифти, анімації → стають класами
+ * (bg-void, text-acid, from-plasma, animate-float …)
+ * ------------------------------------------------------------------ */
+@theme {
+	--color-void: #07040f;     /* фон: космічна порожнеча */
+	--color-ink: #100a22;      /* картки */
+	--color-ink-2: #1a1033;    /* картки, світліші */
+	--color-line: #2a1f4d;     /* рамки */
+	--color-acid: #c8ff2e;     /* кислотний лайм */
+	--color-plasma: #ff2e93;   /* плазмово-рожевий */
+	--color-ion: #2ef2ff;      /* іонний ціан */
+	--color-ultra: #8b5cff;    /* ультрафіолет */
+	--color-sun: #ffb02e;      /* сонячний бурштин */
+
+	--font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+	--font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+	--font-mono: "Cascadia Code", Consolas, ui-monospace, monospace;
+
+	--animate-float: float 7s ease-in-out infinite;
+	--animate-float-slow: float 11s ease-in-out infinite;
+	--animate-float-fast: float 5s ease-in-out infinite;
+	--animate-gradient: gradient-pan 8s ease infinite;
+	--animate-spin-slow: spin 22s linear infinite;
+	--animate-marquee: marquee 38s linear infinite;
+	--animate-blob: blob 16s ease-in-out infinite;
+	--animate-glow: glow 3.2s ease-in-out infinite;
+	--animate-twinkle: twinkle 2.6s ease-in-out infinite;
+
+	@keyframes float {
+		0%, 100% { transform: translate3d(0, 0, 0) rotate(var(--tw-rotate-base, 0deg)); }
+		50% { transform: translate3d(0, -18px, 0) rotate(calc(var(--tw-rotate-base, 0deg) + 3deg)); }
+	}
+	@keyframes gradient-pan {
+		0%, 100% { background-position: 0% 50%; }
+		50% { background-position: 100% 50%; }
+	}
+	@keyframes marquee {
+		from { transform: translateX(0); }
+		to { transform: translateX(-50%); }
+	}
+	@keyframes blob {
+		0%, 100% { transform: translate(0, 0) scale(1); border-radius: 42% 58% 61% 39% / 45% 40% 60% 55%; }
+		33% { transform: translate(40px, -30px) scale(1.08); border-radius: 60% 40% 35% 65% / 55% 62% 38% 45%; }
+		66% { transform: translate(-30px, 25px) scale(.94); border-radius: 38% 62% 54% 46% / 62% 35% 65% 38%; }
+	}
+	@keyframes glow {
+		0%, 100% { box-shadow: 0 0 24px -4px color-mix(in oklab, var(--color-acid) 70%, transparent); }
+		50% { box-shadow: 0 0 44px 2px color-mix(in oklab, var(--color-plasma) 65%, transparent); }
+	}
+	@keyframes twinkle {
+		0%, 100% { opacity: .2; transform: scale(.7) rotate(0deg); }
+		50% { opacity: 1; transform: scale(1.1) rotate(45deg); }
+	}
+}
+
+/* ---------------------------------------------------------------------
+ * Власні утиліти: їх можна і писати в HTML (class="btn-neon"),
+ * і підключати в CSS через @apply.
+ * ------------------------------------------------------------------ */
+@utility btn {
+	@apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold whitespace-nowrap transition duration-300 select-none;
+}
+@utility btn-lg {
+	@apply px-8 py-4 text-base;
+}
+@utility btn-neon {
+	@apply btn text-void;
+	background-image: linear-gradient(100deg, var(--color-acid), var(--color-ion), var(--color-acid));
+	background-size: 200% 100%;
+	box-shadow: 0 10px 40px -10px color-mix(in oklab, var(--color-acid) 80%, transparent);
+	&:hover {
+		background-position: 100% 0;
+		color: var(--color-void);
+		transform: translateY(-2px);
+		box-shadow: 0 14px 50px -8px color-mix(in oklab, var(--color-ion) 80%, transparent);
+	}
+}
+@utility btn-ghost {
+	@apply btn border border-white/15 bg-white/5 text-white backdrop-blur;
+	&:hover { border-color: color-mix(in oklab, var(--color-acid) 60%, transparent); background-color: rgb(255 255 255 / .1); color: var(--color-acid); }
+}
+/* Картка з анімованою градієнтною рамкою */
+@utility card-glow {
+	position: relative;
+	isolation: isolate;
+	&::before {
+		content: ""; position: absolute; inset: 0; z-index: -1; padding: 1px; border-radius: inherit;
+		background: linear-gradient(130deg, var(--color-ultra), var(--color-plasma), var(--color-ion), var(--color-acid), var(--color-ultra));
+		background-size: 300% 300%;
+		animation: var(--animate-gradient);
+		-webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+		-webkit-mask-composite: xor;
+		mask-composite: exclude;
+		opacity: .5;
+		transition: opacity .4s;
+		pointer-events: none;
+	}
+	&:hover::before { opacity: 1; }
+}
+
+/* ---------------------------------------------------------------------
+ * База
+ * ------------------------------------------------------------------ */
+@layer base {
+	html { scroll-behavior: smooth; scroll-padding-top: 96px; }
+	body { @apply bg-void font-sans text-white/80 antialiased; }
+	h1, h2, h3, h4 { @apply font-display text-white; letter-spacing: -.025em; }
+	a { @apply transition-colors; }
+	::selection { background: var(--color-acid); color: var(--color-void); }
+	:focus-visible { outline: 2px solid var(--color-acid); outline-offset: 3px; border-radius: 6px; }
+
+	/* тонкий скролбар у стилі сайту */
+	* { scrollbar-width: thin; scrollbar-color: var(--color-ultra) var(--color-void); }
+}
+
+/* ---------------------------------------------------------------------
+ * Компоненти (повторювані «рецепти» з утиліт)
+ * ------------------------------------------------------------------ */
+@layer components {
+	.container-x { @apply mx-auto w-full max-w-7xl px-5 sm:px-8; }
+
+	/* Текст із живим градієнтом */
+	.text-gradient {
+		background-image: linear-gradient(100deg, var(--color-acid), var(--color-ion) 30%, var(--color-ultra) 55%, var(--color-plasma) 80%, var(--color-acid));
+		background-size: 250% 100%;
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+		animation: var(--animate-gradient);
+	}
+
+	/* Скляна панель */
+	.glass { @apply border border-white/10 bg-white/[.04] backdrop-blur-xl; }
+
+	/* Чіп-мітка */
+	.chip { @apply inline-flex items-center gap-2 rounded-full border border-acid/30 bg-acid/10 px-3 py-1 font-mono text-xs tracking-wider text-acid uppercase; }
+
+	/* Згенероване «NFT-мистецтво» на CSS (для плаваючих карток у hero) */
+	.nft-art {
+		background:
+			radial-gradient(circle at 30% 25%, var(--a, #ff2e93) 0 18%, transparent 19%),
+			radial-gradient(circle at 70% 70%, var(--b, #2ef2ff) 0 24%, transparent 25%),
+			conic-gradient(from var(--angle, 0deg) at 50% 50%, var(--c, #8b5cff), var(--a, #ff2e93), var(--b, #2ef2ff), var(--d, #c8ff2e), var(--c, #8b5cff));
+		filter: saturate(1.2);
+	}
+
+	/* Фон-сітка */
+	.bg-grid {
+		background-image:
+			linear-gradient(to right, rgb(255 255 255 / .05) 1px, transparent 1px),
+			linear-gradient(to bottom, rgb(255 255 255 / .05) 1px, transparent 1px);
+		background-size: 56px 56px;
+		mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, #000 30%, transparent 75%);
+	}
+
+	/* Шум поверх усього сайту — додає «плівкового» відчуття */
+	.noise::after {
+		content: ""; position: fixed; inset: 0; z-index: 100; pointer-events: none; opacity: .06;
+		background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+	}
+
+	/* Поява при прокрутці (клас додає JS). Без JS (.js немає) блоки видно одразу. */
+	.js [data-reveal] { opacity: 0; transform: translateY(28px); transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); transition-delay: var(--delay, 0ms); }
+	.js [data-reveal].is-visible { opacity: 1; transform: none; }
+
+	/* Меню користувача: відкриття наведенням */
+	.user-menu:hover .user-menu__dropdown,
+	.user-menu:focus-within .user-menu__dropdown,
+	.user-menu.is-open .user-menu__dropdown { opacity: 1; visibility: visible; transform: none; }
+	.user-menu:hover .user-menu__chevron,
+	.user-menu.is-open .user-menu__chevron { transform: rotate(180deg); }
+	.user-menu__dropdown::before { content: ""; position: absolute; left: 0; right: 0; top: -14px; height: 14px; }
+
+	/* Пункти меню, які генерує WordPress (wp_nav_menu) */
+	.nav-menu { @apply flex flex-col gap-1 lg:flex-row lg:items-center; }
+	.nav-menu a { @apply block rounded-full px-4 py-2 text-[15px] font-medium text-white/65 hover:bg-white/5 hover:text-white; }
+	.nav-menu .current-menu-item > a,
+	.nav-menu .current_page_item > a { @apply bg-white/10 text-white; }
+	.footer-menu a { @apply text-white/60 hover:text-acid; }
+	.footer-menu li { @apply mb-3; }
+
+	/* Текст сторінок (Про нас тощо) */
+	.prose-nft { @apply text-lg leading-relaxed text-white/75; }
+	.prose-nft h2 { @apply mt-12 mb-4 text-3xl font-bold; }
+	.prose-nft h3 { @apply mt-8 mb-3 text-xl font-semibold; }
+	.prose-nft p { @apply mb-5; }
+	.prose-nft ul { @apply mb-6 list-none space-y-3 p-0; }
+	.prose-nft ul li { @apply relative pl-7; }
+	.prose-nft ul li::before { content: ""; @apply absolute top-[.7em] left-0 size-2.5 rotate-45 bg-acid; }
+	.prose-nft blockquote { @apply my-8 border-l-4 border-plasma pl-6 text-xl text-white italic; }
+	.prose-nft .has-large-font-size { @apply font-display text-2xl text-white sm:text-3xl; }
+	.prose-nft a { @apply text-acid underline decoration-acid/40 underline-offset-4 hover:decoration-acid; }
+}
+
+/* ---------------------------------------------------------------------
+ * WooCommerce у темній темі
+ *
+ * УВАГА: цей блок навмисно НЕ в @layer. Стилі в шарі (@layer) завжди
+ * слабші за звичайний CSS, а файли WooCommerce — звичайний CSS, тож
+ * вони перебивали б наші правила. Обгортка :root { … } додатково
+ * підвищує специфічність (→ ":root .woocommerce …").
+ * ------------------------------------------------------------------ */
+:root {
+	.woocommerce-shop-wrap { @apply text-white/80; }
+	.woocommerce .woocommerce-result-count { @apply text-sm text-white/50; }
+	.woocommerce .woocommerce-ordering select,
+	.woocommerce select, .woocommerce input.input-text, .woocommerce textarea, .woocommerce .quantity .qty {
+		@apply rounded-xl border border-white/15 bg-ink-2 px-4 py-2.5 text-white;
+	}
+
+	.woocommerce ul.products { @apply grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4; }
+	.woocommerce ul.products::before, .woocommerce ul.products::after { display: none !important; }
+	/* Картка товару в каталозі: li.product > a.woocommerce-LoopProduct-link (фото, назва, ціна) + a.button */
+	.woocommerce ul.products li.product {
+		@apply card-glow relative flex flex-col rounded-3xl bg-ink p-3 transition duration-500 hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-ultra/25;
+		/* WooCommerce задає ширину/відступи через .columns-4 (вища специфічність) — тут потрібен !important */
+		width: 100% !important;
+		margin: 0 !important;
+		float: none !important;
+		clear: none !important;
+	}
+	.woocommerce ul.products li.product .woocommerce-LoopProduct-link { @apply flex flex-1 flex-col px-0 text-white no-underline; }
+	.woocommerce ul.products li.product a img { @apply m-0 mb-4 aspect-square w-full rounded-2xl object-cover shadow-none; }
+	.woocommerce ul.products li.product .woocommerce-loop-product__title { @apply m-0 px-2 pt-0 pb-1 font-display text-lg font-semibold text-white; }
+	.woocommerce ul.products li.product:hover .woocommerce-loop-product__title { @apply text-acid; }
+	.woocommerce ul.products li.product .price { @apply m-0 mt-auto mb-4 block px-2 font-mono text-base font-bold text-acid; }
+	.woocommerce ul.products li.product .price del { @apply mr-1 text-xs font-normal text-white/40 opacity-100; }
+	.woocommerce ul.products li.product .price ins { @apply font-bold text-acid no-underline; }
+	.woocommerce ul.products li.product .button { @apply !mt-0 !flex !w-full; }
+	.woocommerce ul.products li.product .onsale { @apply !absolute !top-5 !right-5 !left-auto !m-0 z-10; }
+
+	.woocommerce a.button, .woocommerce button.button, .woocommerce input.button,
+	.woocommerce a.button.alt, .woocommerce button.button.alt, .woocommerce #respond input#submit {
+		@apply btn-neon !inline-flex !items-center !justify-center !rounded-full !px-6 !py-3 !text-center !text-sm !leading-tight !font-semibold !text-void;
+	}
+	.woocommerce a.added_to_cart { @apply mt-3 block text-center text-sm text-ion hover:text-acid; }
+	.woocommerce span.onsale { @apply !min-h-0 !min-w-0 !rounded-full !bg-plasma !px-3 !py-1 !text-xs !leading-normal !font-bold; }
+	.woocommerce del { @apply text-white/40; }
+	.woocommerce ins { @apply no-underline; }
+
+	/* сторінка товару */
+	.woocommerce div.product { @apply text-white/80; }
+	.woocommerce div.product .product_title { @apply font-display text-4xl font-bold text-white sm:text-5xl; }
+	.woocommerce div.product p.price, .woocommerce div.product span.price { @apply font-mono !text-3xl !text-acid; }
+	.woocommerce div.product div.images img { @apply rounded-3xl; }
+	.woocommerce div.product .woocommerce-tabs ul.tabs { @apply !pl-0; }
+	.woocommerce div.product .woocommerce-tabs ul.tabs::before { @apply !border-white/10; }
+	.woocommerce div.product .woocommerce-tabs ul.tabs li { @apply !rounded-t-xl !border-white/10 !bg-ink; }
+	.woocommerce div.product .woocommerce-tabs ul.tabs li::before, .woocommerce div.product .woocommerce-tabs ul.tabs li::after { display: none; }
+	.woocommerce div.product .woocommerce-tabs ul.tabs li a { @apply !text-white/70; }
+	.woocommerce div.product .woocommerce-tabs ul.tabs li.active { @apply !bg-ink-2; }
+	.woocommerce div.product .woocommerce-tabs ul.tabs li.active a { @apply !text-acid; }
+	.woocommerce .product_meta { @apply mt-6 text-sm text-white/50; }
+	.woocommerce .product_meta a { @apply text-ion; }
+	.woocommerce .related.products > h2, .woocommerce .upsells > h2 { @apply mb-6 text-2xl font-bold; }
+
+	.woocommerce-message, .woocommerce-info, .woocommerce-error {
+		@apply !rounded-2xl !border-0 !border-l-4 !border-acid !bg-ink-2 !text-white/85;
+	}
+	.woocommerce-message::before, .woocommerce-info::before { @apply !text-acid; }
+	.woocommerce nav.woocommerce-pagination ul { @apply !border-0; }
+	.woocommerce nav.woocommerce-pagination ul li { @apply !border-0; }
+	.woocommerce nav.woocommerce-pagination ul li a, .woocommerce nav.woocommerce-pagination ul li span { @apply mx-1 rounded-full !bg-ink-2 !text-white; }
+	.woocommerce nav.woocommerce-pagination ul li span.current { @apply !bg-acid !text-void; }
+
+	/* Блокові кошик і оформлення замовлення */
+	.wc-block-cart, .wc-block-checkout, .wc-block-components-sidebar-layout { color: rgb(255 255 255 / .85); }
+	.wc-block-components-text-input input, .wc-block-components-combobox .wc-block-components-combobox-control input,
+	.wc-blocks-components-select .wc-blocks-components-select__select, .wc-block-components-textarea {
+		background-color: var(--color-ink-2) !important; color: #fff !important; border-color: rgb(255 255 255 / .15) !important; border-radius: 14px !important;
+	}
+	/* контейнер випадного списку (Країна, Область) — у WooCommerce він білий */
+	.wc-blocks-components-select .wc-blocks-components-select__container { background-color: var(--color-ink-2) !important; border-radius: 14px !important; }
+	.wc-blocks-components-select .wc-blocks-components-select__expand { fill: rgb(255 255 255 / .6) !important; }
+	.wc-block-components-text-input label, .wc-blocks-components-select__label, .wc-block-components-combobox label { color: rgb(255 255 255 / .55) !important; }
+	.wc-block-components-button:not(.is-link) { @apply !rounded-full !border-0 !font-semibold; background: linear-gradient(100deg, var(--color-acid), var(--color-ion)) !important; color: var(--color-void) !important; }
+	.wc-block-components-sidebar, .wc-block-checkout__sidebar .wc-block-components-order-summary, .wp-block-woocommerce-checkout-order-summary-block {
+		@apply rounded-3xl border-white/10 bg-ink;
+	}
+	.wc-block-components-totals-wrapper, .wc-block-components-order-summary-item, .wc-block-cart-items td, .wc-block-cart-items th { border-color: rgb(255 255 255 / .1) !important; }
+	.wc-block-components-product-name, .wc-block-components-totals-item__label, .wc-block-components-title { color: #fff !important; }
+	.wc-block-components-radio-control__option, .wc-block-components-checkbox label { color: rgb(255 255 255 / .85); }
+	.wc-block-components-product-badge { @apply !border-plasma !text-plasma; }
+	.wc-block-components-formatted-money-amount { @apply font-mono; }
+	.wc-block-components-checkout-place-order-button { animation: var(--animate-glow); }
+	.wc-block-components-address-card, .wc-block-components-radio-control--highlight-checked { @apply !border-white/15 !bg-ink-2; }
+	.wc-block-cart__empty-cart__title { @apply !text-white; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+	[data-reveal] { opacity: 1; transform: none; }
+}
